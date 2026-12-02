@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mesa Assistant (unofficial demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1f1a;--card:#14392f;--field:#0f2b24;--lime:#e6f28f;--text:#eaf2ee;--muted:#9db5ab;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;display:flex;flex-direction:column;height:100dvh}
+a{color:var(--lime)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px clamp(16px,4vw,32px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--lime);display:flex;align-items:center;justify-content:center}
+.name{font-size:19px;font-weight:700}
+.tag{font-size:12px;color:var(--lime);border:1px solid var(--lime);border-radius:999px;padding:4px 11px}
+.ghost{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:var(--text);font-size:14px}
+.ghost:hover{border-color:var(--lime);color:var(--lime)}
+
+#scroll{flex:1;overflow-y:auto}
+.col{max-width:760px;margin:0 auto;padding:36px 20px 16px;display:flex;flex-direction:column;gap:24px}
+.welcome h1{margin:0 0 12px;font-size:clamp(30px,6vw,40px);line-height:1.15;font-weight:300}
+.welcome h1 b{font-weight:700}
+.welcome p{margin:0 0 18px;color:var(--muted);font-size:16px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--lime);background:transparent;color:var(--lime);font-size:14px;text-align:left}
+.chip:hover{background:var(--lime);color:var(--bg)}
+
+#msgs{display:flex;flex-direction:column;gap:16px}
+.user{align-self:flex-end;max-width:78%;background:var(--lime);color:var(--bg);font-weight:600;line-height:1.5;padding:13px 18px;border-radius:20px 20px 6px 20px;overflow-wrap:anywhere}
+.bot{align-self:flex-start;max-width:88%;background:var(--card);border:1px solid var(--line);padding:16px 20px;border-radius:20px 20px 20px 6px;display:flex;flex-direction:column;gap:12px}
+.bot .txt{line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.src{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.src span{font-size:12px;color:var(--muted)}
+.src a{font-size:13px;text-decoration:none;border:1px solid rgba(230,242,143,.5);border-radius:999px;padding:6px 14px}
+.src a:hover{background:var(--lime);color:var(--bg)}
+.err{border-color:rgba(255,140,120,.6)}
+.dots{display:flex;gap:6px;padding:4px 2px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--lime);animation:dot 1.2s infinite}
+.dot:nth-child(2){animation-delay:.15s}.dot:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none;opacity:.7}}
+
+.bar{padding:8px 20px calc(14px + env(safe-area-inset-bottom));}
+.bar-in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+form{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 6px 6px 22px}
+form:focus-within{border-color:var(--lime)}
+input{flex:1;min-width:0;min-height:44px;background:transparent;border:0;outline:0;color:var(--text);font:inherit;font-size:16px}
+input::placeholder{color:#7f988e}
+.send{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--lime);display:flex;align-items:center;justify-content:center}
+.send:disabled{opacity:.4;cursor:not-allowed}
+.note{text-align:center;font-size:12px;color:var(--muted);line-height:1.4}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a1f1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+    </div>
+    <div class="name">Mesa Assistant</div>
+    <div class="tag">Unofficial demo</div>
+  </div>
+  <button class="ghost" id="reset" type="button">New chat</button>
+</header>
+
+<main id="scroll">
+  <div class="col">
+    <section class="welcome" id="welcome">
+      <h1>Ask anything about <b>Mesa</b></h1>
+      <p>Answers come from mesaschool.co: programmes, eligibility, fees, Startup Lab.</p>
+      <div class="chips" id="chips">
+        <button class="chip" type="button">What programmes does Mesa offer?</button>
+        <button class="chip" type="button">What is the Forge program?</button>
+        <button class="chip" type="button">Eligibility for the UG program?</button>
+        <button class="chip" type="button">What is Mesa Startup Lab?</button>
+      </div>
+    </section>
+    <div id="msgs" aria-live="polite"></div>
+  </div>
+</main>
+
+<footer class="bar">
+  <div class="bar-in">
+    <form id="f" autocomplete="off">
+      <label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Your question</label>
+      <input id="q" type="text" placeholder="Ask about programmes, fees, eligibility..." maxlength="500">
+      <button class="send" id="send" type="submit" aria-label="Send">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a1f1a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+    <div class="note">Unofficial demo by Aarchi, built on Mesa's public website. Please confirm details on mesaschool.co.</div>
+  </div>
+</footer>
+
+<script>
+// ---- settings ----
+const API_URL = "/chat";   // Django endpoint
+const MOCK = false;         // true = fake replies (test UI without backend). Set false once /chat works.
+
+// ---- state ----
+let history = [];          // [["user","..."],["assistant","..."]]
+let busy = false;
+
+const $ = (id) => document.getElementById(id);
+const msgs = $("msgs"), scroller = $("scroll"), input = $("q"), sendBtn = $("send");
+
+// ---- helpers ----
+const SLUGS = { ug: "UG program", msl: "Mesa Startup Lab", forge: "Forge program" };
+function titleFromUrl(url) {
+  try {
+    const parts = new URL(url).pathname.split("/").filter(Boolean);
+    if (!parts.length) return "Mesa home";
+    const last = parts[parts.length - 1];
+    if (SLUGS[last]) return SLUGS[last];
+    const t = last.replace(/[-_]+/g, " ");
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  } catch (e) { return "Source"; }
+}
+function safeUrl(u) { return /^https?:\/\//i.test(u) ? u : null; }
+
+function scrollDown() { scroller.scrollTop = scroller.scrollHeight; }
+
+// show **bold** without using innerHTML (safe against injected HTML)
+function fmt(el, text) {
+  text.split(/(\*\*[^*]+\*\*)/g).forEach((p) => {
+    if (/^\*\*[^*]+\*\*$/.test(p)) {
+      const b = document.createElement("strong");
+      b.textContent = p.slice(2, -2);
+      el.appendChild(b);
+    } else {
+      el.appendChild(document.createTextNode(p));
+    }
+  });
+}
+
+function addUser(text) {
+  const d = document.createElement("div");
+  d.className = "user";
+  d.textContent = text;
+  msgs.appendChild(d);
+  scrollDown();
+}
+
+function addBot(text, sources, isError) {
+  const d = document.createElement("div");
+  d.className = "bot" + (isError ? " err" : "");
+  const t = document.createElement("div");
+  t.className = "txt";
+  fmt(t, text);
+  d.appendChild(t);
+
+  const list = (sources || []).map((s) =>
+    typeof s === "string" ? { url: s, title: titleFromUrl(s) } : { url: s.url, title: s.title || titleFromUrl(s.url) }
+  ).filter((s) => safeUrl(s.url));
+
+  if (list.length) {
+    const row = document.createElement("div");
+    row.className = "src";
+    const lab = document.createElement("span");
+    lab.textContent = "Sources";
+    row.appendChild(lab);
+    list.forEach((s) => {
+      const a = document.createElement("a");
+      a.href = safeUrl(s.url);
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = s.title;
+      row.appendChild(a);
+    });
+    d.appendChild(row);
+  }
+  msgs.appendChild(d);
+  scrollDown();
+}
+
+function addTyping() {
+  const d = document.createElement("div");
+  d.className = "bot";
+  d.setAttribute("role", "status");
+  d.setAttribute("aria-label", "Assistant is typing");
+  d.innerHTML = '<div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+  msgs.appendChild(d);
+  scrollDown();
+  return d;
+}
+
+function setBusy(b) {
+  busy = b;
+  sendBtn.disabled = b;
+  input.disabled = b;
+  if (!b) input.focus();
+}
+
+// ---- backend call ----
+function mockReply(q) {
+  return new Promise((resolve, reject) => setTimeout(() => {
+    if (/error/i.test(q)) return reject(new Error("mock error"));
+    if (/hostel/i.test(q)) return resolve({ reply: "I don't have that information. Please check mesaschool.co or contact the Mesa admissions team.", sources: [] });
+    resolve({
+      reply: "This is a sample answer so you can check the layout. Fees and dates should always be confirmed on the website.",
+      sources: ["https://mesaschool.co/forge/", "https://mesaschool.co/msl/"],
+    });
+  }, 1400));
+}
+
+async function callBackend(message) {
+  if (MOCK) return mockReply(message);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 60000);
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, history: history.slice(-6) }),
+      signal: ctrl.signal,
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function send(text) {
+  text = text.trim();
+  if (!text || busy) return;
+  $("welcome").style.display = "none";
+  addUser(text);
+  input.value = "";
+  setBusy(true);
+  const typing = addTyping();
+  try {
+    const data = await callBackend(text);
+    typing.remove();
+    addBot(data.reply, data.sources);
+    history.push(["user", text], ["assistant", data.reply]);
+  } catch (e) {
+    typing.remove();
+    addBot("The demo is busy right now. Please try again in a minute.", [], true);
+  }
+  setBusy(false);
+}
+
+// ---- events ----
+$("f").addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
+$("chips").addEventListener("click", (e) => {
+  if (e.target.classList.contains("chip")) send(e.target.textContent);
+});
+$("reset").addEventListener("click", () => {
+  history = [];
+  msgs.innerHTML = "";
+  $("welcome").style.display = "";
+  input.value = "";
+  input.focus();
+});
+</script>
+</body>
+</html>
