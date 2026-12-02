@@ -1,7 +1,9 @@
 import json, faiss
-from sentence_transformers import SentenceTransformer
-
-embedder = SentenceTransformer("all-MiniLM-L6-v2")
+# from sentence_transformers import SentenceTransformer
+import numpy as np 
+from fastembed import TextEmbedding
+# embedder = SentenceTransformer("all-MiniLM-L6-v2")
+embedder = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2")
 
 # split long text- chunking
 def split_long(text, size=800, overlap=100):
@@ -33,7 +35,8 @@ for p in pages:
 print("total chunks:", len(chunks))
 
 # embedding creation
-emb = embedder.encode([c["text"] for c in chunks]).astype("float32")
+# emb = embedder.encode([c["text"] for c in chunks]).astype("float32")
+emb = np.array(list(embedder.embed([c["text"] for c in chunks]))).astype("float32")
 index = faiss.IndexFlatL2(emb.shape[1])
 index.add(emb)
 

@@ -21,4 +21,5 @@ from chat import views
 urlpatterns = [
     path("", views.index),
     path("chat", views.chat),
+    path("health", views.health),
 ]

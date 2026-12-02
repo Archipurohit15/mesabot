@@ -9,6 +9,10 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
+from django.http import HttpResponse
+
+def health(request):
+    return HttpResponse("ok")
 
 from mesabot import answer_query   # model aur index yahan ek baar load honge
 

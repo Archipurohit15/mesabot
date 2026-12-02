@@ -2,12 +2,14 @@
 import json, os, faiss
 import google.generativeai as genai
 from dotenv import load_dotenv
-from sentence_transformers import SentenceTransformer
-
+# from sentence_transformers import SentenceTransformer
+import numpy as np
+from fastembed import TextEmbedding
 load_dotenv()
 genai.configure(api_key=os.getenv("api_key"))
 
-embedder = SentenceTransformer("all-MiniLM-L6-v2")
+# embedder = SentenceTransformer("all-MiniLM-L6-v2")
+embedder=TextEmbedding("sentence-transformers/all-MiniLM-L6-v2")
 index = faiss.read_index("mesa.index")
 chunks = json.load(open("chunks.json", encoding="utf-8"))
 model = genai.GenerativeModel("gemini-2.5-flash")
@@ -26,11 +28,17 @@ Rules:
 5. Keep answers short and clear (3-5 sentences).
 6. Reply in the same language the user writes in.
 7. If the user only greets you, thanks you, or asks who you are or what you can do, reply in one or two friendly sentences and invite them to ask about Mesa's programmes, eligibility, fees or Startup Lab.
+8. If somenone asks you about mesa you tell them about mesa school.
 """
 
 # convert user query into vectors
+# def retrieve(query, top_k=5):
+#     q = embedder.encode([query]).astype("float32")
+#     distances, ids = index.search(q, top_k)
+#     return [chunks[i] for i in ids[0] if i != -1]
+
 def retrieve(query, top_k=5):
-    q = embedder.encode([query]).astype("float32")
+    q = np.array(list(embedder.embed([query]))).astype("float32")
     distances, ids = index.search(q, top_k)
     return [chunks[i] for i in ids[0] if i != -1]
 
