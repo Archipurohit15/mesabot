@@ -4,7 +4,7 @@ from django.shortcuts import render
 import json
 import time
 from collections import defaultdict, deque
-
+import traceback
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
@@ -58,9 +58,11 @@ def chat(request):
             history.append((str(item[0]), str(item[1])[:2000]))
 
     # 3. bot chalao
+    
     try:
         reply, sources = answer_query(message, history)
     except Exception:
+        traceback.print_exc()
         return JsonResponse({"error": "Server error"}, status=500)
 
     return JsonResponse({"reply": reply, "sources": sources})
